@@ -2,184 +2,129 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Electronics Inventory Registration</title>
-
+  <title>Gadget Inventory</title>
   <style>
     body {
       font-family: Arial, sans-serif;
-      background-color: #f4f4f4;
+      background-color: #f0f8ff;
     }
-
     .container {
-      width: 420px;
-      margin: 60px auto;
+      width: 400px;
+      margin: 50px auto;
       padding: 20px;
       background-color: #ffffff;
-      border-radius: 8px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
     }
-
     h2 {
       text-align: center;
+      color: #2E8B57;
     }
-
-    input, select {
+    input {
       width: 100%;
       padding: 8px;
       margin-bottom: 10px;
       box-sizing: border-box;
     }
-
     button {
       width: 100%;
       padding: 10px;
       cursor: pointer;
       font-size: 16px;
+      background-color: #2E8B57;
+      color: white;
+      border: none;
+      border-radius: 5px;
     }
-
     button:disabled {
       background-color: #cccccc;
       cursor: not-allowed;
     }
-
     #message {
       text-align: center;
       margin-top: 10px;
       font-weight: bold;
+      color: green;
     }
-
-    select[multiple] {
-      height: 150px;
+    ul {
+      padding-left: 20px;
+    }
+    li {
+      margin-bottom: 6px;
+      background-color: #f9f9f9;
+      padding: 5px;
+      border-radius: 5px;
     }
   </style>
 </head>
-
 <body>
+  <div class="container">
+    <h2>Gadget Inventory</h2>
 
-<div class="container">
+    <form id="inventoryForm">
+      <input id="itemName" type="text" placeholder="Item Name">
+      <input id="brand" type="text" placeholder="Brand">
+      <input id="model" type="text" placeholder="Model">
+      <input id="quantity" type="number" placeholder="Quantity">
+      <input id="price" type="number" placeholder="Price">
+      <button id="saveBtn" type="submit" disabled>Save</button>
+    </form>
 
-  <h2>Electronics Inventory</h2>
+    <p id="message"></p>
 
-  <form id="inventoryForm">
+    <h3>Inventory List</h3>
+    <ul id="inventoryList"></ul>
+  </div>
 
-    <!-- 1 -->
-    <select id="itemName">
-      <option value="">Select Item</option>
-      <option value="Laptop">Laptop</option>
-      <option value="Smartphone">Smartphone</option>
-      <option value="Headphone">Headphone</option>
-      <option value="Keyboard">Keyboard</option>
-      <option value="Mouse">Mouse</option>
-    </select>
+  <script>
+    const itemName = document.getElementById("itemName");
+    const brand = document.getElementById("brand");
+    const model = document.getElementById("model");
+    const quantity = document.getElementById("quantity");
+    const price = document.getElementById("price");
+    const form = document.getElementById("inventoryForm");
+    const saveBtn = document.getElementById("saveBtn");
+    const message = document.getElementById("message");
+    const inventoryList = document.getElementById("inventoryList");
 
-    <!-- 2 -->
-    <input id="itemCode" type="text" placeholder="Item Code">
+    let inventory = JSON.parse(localStorage.getItem("inventory")) || [];
 
-    <!-- 3 -->
-    <input id="category" type="text" value="Electronics" readonly>
-
-    <!-- 4 -->
-    <input id="quantity" type="number" placeholder="Quantity">
-
-    <!-- 5 -->
-    <input id="price" type="number" placeholder="Price" readonly>
-
-    <button id="saveBtn" type="submit" disabled>Save</button>
-
-  </form>
-
-  <p id="message"></p>
-
-  <h3>Inventory List</h3>
-  <select id="inventoryList" multiple></select>
-
-</div>
-
-<script>
-  let itemName = document.getElementById("itemName");
-  let itemCode = document.getElementById("itemCode");
-  let category = document.getElementById("category");
-  let quantity = document.getElementById("quantity");
-  let price = document.getElementById("price");
-
-  let form = document.getElementById("inventoryForm");
-  let saveBtn = document.getElementById("saveBtn");
-  let message = document.getElementById("message");
-  let inventoryList = document.getElementById("inventoryList");
-
-  let inventory = [];
-
-  // Price plan (VERY IMPORTANT – shows planning)
-  let priceList = {
-    Laptop: 800,
-    Smartphone: 500,
-    Headphone: 80,
-    Keyboard: 40,
-    Mouse: 25
-  };
-
-  // Load saved inventory
-  let savedData = localStorage.getItem("electronicsInventory");
-  if (savedData) {
-    inventory = JSON.parse(savedData);
     displayInventory();
-  }
 
-  // Auto price based on item
-  itemName.addEventListener("change", function () {
-    price.value = priceList[itemName.value] || "";
-    checkForm();
-  });
+    // Enable save button only if all fields filled
+    [itemName, brand, model, quantity, price].forEach(input => {
+      input.addEventListener("input", () => {
+        saveBtn.disabled = !(itemName.value && brand.value && model.value && quantity.value && price.value);
+      });
+    });
 
-  itemCode.addEventListener("input", checkForm);
-  quantity.addEventListener("input", checkForm);
-
-  function checkForm() {
-    if (itemName.value && itemCode.value && quantity.value && price.value) {
-      saveBtn.disabled = false;
-    } else {
+    // Save item
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      inventory.push({
+        itemName: itemName.value,
+        brand: brand.value,
+        model: model.value,
+        quantity: quantity.value,
+        price: price.value
+      });
+      localStorage.setItem("inventory", JSON.stringify(inventory));
+      displayInventory();
+      message.innerText = "Item saved successfully!";
+      form.reset();
       saveBtn.disabled = true;
+    });
+
+    function displayInventory() {
+      inventoryList.innerHTML = "";
+      inventory.forEach(item => {
+        inventoryList.innerHTML += `<li>${item.itemName} - ${item.brand} - ${item.model} | Qty: ${item.quantity} | $${item.price}</li>`;
+      });
     }
-  }
-
-  // Save item
-  form.addEventListener("submit", function (e) {
-    e.preventDefault();
-
-    inventory.push({
-      name: itemName.value,
-      code: itemCode.value,
-      category: category.value,
-      quantity: quantity.value,
-      price: price.value
-    });
-
-    localStorage.setItem("electronicsInventory", JSON.stringify(inventory));
-
-    displayInventory();
-
-    message.innerText = "Inventory item saved successfully!";
-
-    form.reset();
-    price.value = "";
-    saveBtn.disabled = true;
-  });
-
-  // Display inventory
-  function displayInventory() {
-    inventoryList.innerHTML = "";
-
-    inventory.forEach(function (item) {
-      let option = document.createElement("option");
-      option.text =
-        item.name + " | " +
-        item.code + " | Qty: " +
-        item.quantity + " | Price: $" +
-        item.price;
-
-      inventoryList.add(option);
-    });
-  }
-</script>
-
+  </script>
 </body>
 </html>
+
+
+
+
