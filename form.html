@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>User Information Form</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f4f4f4;
+}
+
+.container {
+  width: 320px;
+  margin: 100px auto;
+  padding: 20px;
+  background-color: #ffffff;
+  border-radius: 8px;
+}
+
+h2 {
+  text-align: center;
+}
+
+input {
+  width: 100%;
+  padding: 8px;
+  margin-bottom: 10px;
+  box-sizing: border-box;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  cursor: pointer;
+  font-size: 16px;
+}
+</style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>User Registration</h2>
+
+  <form id="userform" >
+
+    <input id="name" type="text" placeholder="Enter Name">
+    <input id="email" type="email" placeholder="Enter Email">
+    <input id="age" type="number" placeholder="Enter Age">
+
+    <button id="submitBtn" type="submit" disaabled> Submit</button>
+  </form>
+
+  <h3>Saved Users</h3>
+    <ul id="userlist"></ul>
+  </div>
+
+  <script>
+let nameInput = document.getElementById("name");
+let emailInput = document.getElementById("email");
+let ageInput = document.getElementById("age");
+let submitBtn = document.getElementById("saveBtn");
+let userForm = document.getElementById("userform");
+let userlist = document.getElementById("userlist");
+
+let users = [];
+
+let savedUsers= localStorage.getItem("Users");
+
+if(savedUsers){
+    users = JSON.parse(savedUsers);
+    displayUsers();
+}
+
+nameInpput.addEventListener("input", checkForm);
+emailInput.addEventListener("input", checkForm);
+ageInput.addEventListener("input", checkForm);
+
+function checkForm(){
+    if(nameInput.value && emailInput.value && ageInput.value)
+{submitBtn.disabled = false;
+    } else {
+        submitBtn.disabled = true;
+
+    }}
+
+
+form.addEventListener("submit", function() {
+
+  let name = nameInput.value;
+  let email = emailInput.value;
+  let age = ageInput.value;
+
+
+  users.push({ 
+    name: name, 
+    email: email,
+     age: age })
+
+    localStorage.setItem("Users", JSON.stringify(users));
+
+displayUsers(); 
+  
+nameInput.value = "";
+emailInput.value = "";
+ageInput.value = "";
+  });
+  alert(`
+Name: ${name}
+Email: ${email}
+Age: ${age}
+`);
+
+  nameInput.value = "";
+  emailInput.value = "";
+  ageInput.value = "";
+
+  function displayUsers() {
+    userlist.innerHTML = "";
+    users.forEach(function(user) {
+      let li = document.createElement("li");
+      li.textContent = `Name: ${user.name}, Email: ${user.email}, Age: ${user.age}`;
+      userlist.appendChild(li);
+    });
+  }
+
+
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+  

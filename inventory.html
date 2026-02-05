@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Electronics Inventory Registration</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+    }
+
+    .container {
+      width: 420px;
+      margin: 60px auto;
+      padding: 20px;
+      background-color: #ffffff;
+      border-radius: 8px;
+    }
+
+    h2 {
+      text-align: center;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 10px;
+      box-sizing: border-box;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button:disabled {
+      background-color: #cccccc;
+      cursor: not-allowed;
+    }
+
+    #message {
+      text-align: center;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    select[multiple] {
+      height: 150px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h2>Electronics Inventory</h2>
+
+  <form id="inventoryForm">
+
+    <!-- 1 -->
+    <select id="itemName">
+      <option value="">Select Item</option>
+      <option value="Laptop">Laptop</option>
+      <option value="Smartphone">Smartphone</option>
+      <option value="Headphone">Headphone</option>
+      <option value="Keyboard">Keyboard</option>
+      <option value="Mouse">Mouse</option>
+    </select>
+
+    <!-- 2 -->
+    <input id="itemCode" type="text" placeholder="Item Code">
+
+    <!-- 3 -->
+    <input id="category" type="text" value="Electronics" readonly>
+
+    <!-- 4 -->
+    <input id="quantity" type="number" placeholder="Quantity">
+
+    <!-- 5 -->
+    <input id="price" type="number" placeholder="Price" readonly>
+
+    <button id="saveBtn" type="submit" disabled>Save</button>
+
+  </form>
+
+  <p id="message"></p>
+
+  <h3>Inventory List</h3>
+  <select id="inventoryList" multiple></select>
+
+</div>
+
+<script>
+  let itemName = document.getElementById("itemName");
+  let itemCode = document.getElementById("itemCode");
+  let category = document.getElementById("category");
+  let quantity = document.getElementById("quantity");
+  let price = document.getElementById("price");
+
+  let form = document.getElementById("inventoryForm");
+  let saveBtn = document.getElementById("saveBtn");
+  let message = document.getElementById("message");
+  let inventoryList = document.getElementById("inventoryList");
+
+  let inventory = [];
+
+  // Price plan (VERY IMPORTANT – shows planning)
+  let priceList = {
+    Laptop: 800,
+    Smartphone: 500,
+    Headphone: 80,
+    Keyboard: 40,
+    Mouse: 25
+  };
+
+  // Load saved inventory
+  let savedData = localStorage.getItem("electronicsInventory");
+  if (savedData) {
+    inventory = JSON.parse(savedData);
+    displayInventory();
+  }
+
+  // Auto price based on item
+  itemName.addEventListener("change", function () {
+    price.value = priceList[itemName.value] || "";
+    checkForm();
+  });
+
+  itemCode.addEventListener("input", checkForm);
+  quantity.addEventListener("input", checkForm);
+
+  function checkForm() {
+    if (itemName.value && itemCode.value && quantity.value && price.value) {
+      saveBtn.disabled = false;
+    } else {
+      saveBtn.disabled = true;
+    }
+  }
+
+  // Save item
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    inventory.push({
+      name: itemName.value,
+      code: itemCode.value,
+      category: category.value,
+      quantity: quantity.value,
+      price: price.value
+    });
+
+    localStorage.setItem("electronicsInventory", JSON.stringify(inventory));
+
+    displayInventory();
+
+    message.innerText = "Inventory item saved successfully!";
+
+    form.reset();
+    price.value = "";
+    saveBtn.disabled = true;
+  });
+
+  // Display inventory
+  function displayInventory() {
+    inventoryList.innerHTML = "";
+
+    inventory.forEach(function (item) {
+      let option = document.createElement("option");
+      option.text =
+        item.name + " | " +
+        item.code + " | Qty: " +
+        item.quantity + " | Price: $" +
+        item.price;
+
+      inventoryList.add(option);
+    });
+  }
+</script>
+
+</body>
+</html>
